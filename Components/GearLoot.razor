@@ -1,0 +1,69 @@
+﻿@using BlazorLootGenerator.Models
+@using BlazorLootGenerator.Services
+
+<div class="loot-container">
+    <h3> Gear Loot</h3>
+    
+    <div class="button-group">
+        <button class="btn btn-primary" @onclick="GenerateSingleGear">Generate 1 Gear</button>
+        <button class="btn btn-secondary" @onclick="GenerateMultipleGear">Generate 3-5 Gear</button>
+    </div>
+
+    @if (currentGear.Any())
+    {
+        <div class="loot-grid">
+            @foreach (var gear in currentGear)
+            {
+                <div class="loot-item @GetRarityClass(gear.Rarity)">
+                    <div class="item-header">
+                        <strong>@gear.Name</strong>
+                    </div>
+                    <div class="item-stats">
+                        <span class="rarity">@gear.Rarity</span>
+                        <span> Defense: @gear.Defense</span>
+                        <span> Value: @gear.GoldValue</span>
+                    </div>
+                    <button class="btn-add" @onclick="() => AddToInventory(gear)" 
+                            disabled="@(!inventoryManager.InventoryHasSpace)">
+                        @(inventoryManager.InventoryHasSpace ? "Add to Inventory" : "Inventory Full")
+                    </button>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="empty-message">Click a button to generate gear!</p>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback OnInventoryChanged { get; set; }
+
+    private GearGenerator gearGenerator = new();
+    private InventoryManager inventoryManager = new();
+    private List<Gear> currentGear = new();
+
+    private void GenerateSingleGear()
+    {
+        currentGear = gearGenerator.GenerateGearDrop(1).ToList();
+    }
+
+    private void GenerateMultipleGear()
+    {
+        var amount = Random.Shared.Next(3, 6);
+        currentGear = gearGenerator.GenerateGearDrop(amount).ToList();
+    }
+
+    private async Task AddToInventory(Gear gear)
+    {
+        if (inventoryManager.AddItem(gear))
+        {
+            currentGear.Remove(gear);
+            await OnInventoryChanged.InvokeAsync();
+        }
+    }
+
+    private string GetRarityClass(Rarity rarity) => rarity.ToString().ToLower();
+}

@@ -1,0 +1,69 @@
+﻿@using BlazorLootGenerator.Models
+@using BlazorLootGenerator.Services
+
+<div class="inventory-container">
+    <h3> Inventory (@items.Count()/10)</h3>
+    <div class="gold-display">
+        <strong> Total Gold: @inventoryManager.TotalGold</strong>
+    </div>
+    
+    @if (items.Any())
+    {
+        <div class="inventory-grid">
+            @foreach (var item in items)
+            {
+                <div class="inventory-item @GetRarityClass(item.Rarity)">
+                    <div class="item-header">
+                        <strong>@item.Name</strong>
+                        <button class="btn-remove" @onclick="() => RemoveItem(item)">✕</button>
+                    </div>
+                    <div class="item-details">
+                        <span class="rarity">@item.Rarity</span>
+                        <span>G @item.GoldValue</span>
+                        @if (item is Weapon weapon)
+                        {
+                            <span>ATK @weapon.Damage</span>
+                        }
+                        @if (item is Gear gear)
+                        {
+                            <span>Dfn @gear.Defense</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="empty-message">Your inventory is empty. Start looting!</p>
+    }
+</div>
+
+@code {
+    private InventoryManager inventoryManager = new();
+    private IEnumerable<Item> items = [];
+
+    protected override void OnInitialized()
+    {
+        RefreshInventory();
+    }
+
+    private void RemoveItem(Item item)
+    {
+        inventoryManager.RemoveItem(item);
+        RefreshInventory();
+    }
+
+    private void RefreshInventory()
+    {
+        items = inventoryManager.GetAllItems();
+    }
+
+    public void Refresh()
+    {
+        RefreshInventory();
+        StateHasChanged();
+    }
+
+    private string GetRarityClass(Rarity rarity) => rarity.ToString().ToLower();
+}

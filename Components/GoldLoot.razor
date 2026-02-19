@@ -1,0 +1,82 @@
+@using BlazorLootGenerator.Services
+
+<div class="loot-container">
+    <h3> Gold Loot</h3>
+    
+    <div class="gold-generator">
+        <div class="quick-gold">
+            <button class="btn btn-primary" @onclick="GenerateQuickGold">Generate Gold (0-100)</button>
+        </div>
+
+        <div class="custom-gold">
+            <h4>Custom Range</h4>
+            <div class="input-group">
+                <label>
+                    Min:
+                    <input type="number" @bind="minGold" @bind:event="oninput" min="1" />
+                </label>
+                <label>
+                    Max:
+                    <input type="number" @bind="maxGold" @bind:event="oninput" min="@minGold" />
+                </label>
+                <button class="btn btn-secondary" @onclick="GenerateCustomGold" disabled="@(!IsValidRange)">
+                    Generate Custom Gold
+                </button>
+            </div>
+            @if (!IsValidRange && (minGold < 1 || maxGold < minGold))
+            {
+                <p class="error-message">
+                    @if (minGold < 1)
+                    {
+                        <span>Min must be at least 1. </span>
+                    }
+                    @if (maxGold < minGold)
+                    {
+                        <span>Max must be at least equal to Min.</span>
+                    }
+                </p>
+            }
+        </div>
+
+        @if (currentGold > 0)
+        {
+            <div class="current-gold">
+                <h4>Generated Gold:  @currentGold</h4>
+                <button class="btn btn-success" @onclick="AddGoldToInventory">Add to Inventory</button>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback OnInventoryChanged { get; set; }
+
+    private GoldGenerator goldGenerator = new();
+    private InventoryManager inventoryManager = new();
+    private int currentGold = 0;
+    private int minGold = 1;
+    private int maxGold = 50;
+
+    private bool IsValidRange => minGold >= 1 && maxGold >= minGold;
+
+    private void GenerateQuickGold()
+    {
+        currentGold = goldGenerator.GenerateGoldDrop(0, 100);
+    }
+
+    private void GenerateCustomGold()
+    {
+        if (IsValidRange)
+        {
+            currentGold = goldGenerator.GenerateGoldDrop(minGold, maxGold);
+        }
+    }
+
+    private async Task AddGoldToInventory()
+    {
+        inventoryManager.AddGold(currentGold);
+        currentGold = 0;
+        await OnInventoryChanged.InvokeAsync();
+    }
+}

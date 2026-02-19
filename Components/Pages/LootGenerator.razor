@@ -1,0 +1,30 @@
+@page "/loot-generator"
+@rendermode InteractiveServer
+
+<PageTitle>RPG Loot Generator</PageTitle>
+
+<div class="loot-generator-page">
+    <h1> RPG Loot Generator </h1>
+    <p class="subtitle">Generate weapons, gear, and gold for your adventure!</p>
+
+    <div class="main-layout">
+        <div class="inventory-section">
+            <InventoryDisplay @ref="inventoryDisplay" />
+        </div>
+
+        <div class="generators-section">
+            <WeaponLoot OnInventoryChanged="RefreshInventory" />
+            <GearLoot OnInventoryChanged="RefreshInventory" />
+            <GoldLoot OnInventoryChanged="RefreshInventory" />
+        </div>
+    </div>
+</div>
+
+@code {
+    private InventoryDisplay? inventoryDisplay;
+
+    private void RefreshInventory()
+    {
+        inventoryDisplay?.Refresh();
+    }
+}
